@@ -29,6 +29,19 @@
           </button>
         </div>
       </header>
+      <aside id="tour" aria-label="Guided demo">
+        <button id="hear" aria-describedby="tourCue" disabled>
+          <span id="tourIcon" data-icon="play"></span
+          ><span id="tourLabel">Hear the switch</span>
+        </button>
+        <p id="tourCue" role="status">
+          Watch the same four pads change notes as the music shifts.
+        </p>
+        <div id="phrase" aria-hidden="true">
+          <kbd>A</kbd><kbd>D</kbd><kbd>G</kbd><kbd>K</kbd>
+        </div>
+        <span class="tourTime">11 sec</span>
+      </aside>
       <div class="top">
         <section class="deck">
           <div class="row">
@@ -112,7 +125,11 @@
       </div>
       <section class="player">
         <div class="row">
-          <h2><span data-icon="piano"></span>Play in scale</h2>
+          <h2>
+            <span data-icon="piano"></span
+            ><span id="padTitle">Play in scale</span>
+          </h2>
+          <span id="guidedNotes"></span>
           <div class="tools">
             <div class="seg" id="voices">
               <button aria-pressed="true">Keys</button
@@ -146,10 +163,12 @@
         <form method="dialog"><button aria-label="Close">×</button></form>
         <h3>Play your first phrase</h3>
         <p>
-          Start <strong>Night Shift</strong> and play <kbd>A</kbd> <kbd>D</kbd>
-          <kbd>G</kbd> <kbd>K</kbd>. Hold a note and switch loops. Your note
-          keeps its pitch. New notes wait for three matching readings, then the
-          pads move to the new scale.
+          Try <strong>Hear the switch</strong> for a guided example with the
+          built-in synth. It makes no changes to your MIDI routing. To play it
+          yourself, start <strong>Night Shift</strong> and play <kbd>A</kbd>
+          <kbd>D</kbd> <kbd>G</kbd> <kbd>K</kbd>. Hold a note and switch loops.
+          Your note keeps its pitch. New notes wait for three matching readings,
+          then the pads move to the new scale.
         </p>
         <h4>Bring your music</h4>
         <p>

@@ -3,6 +3,7 @@ import { loops, makeLoop } from "./fixtures.mjs";
 import { camelot, names, scaleNote, scaleLabels } from "./mapping.mjs";
 import { icon, sleeve, peaks, draw } from "./graphics.mjs";
 import { Engine } from "./audio.mjs";
+import { guidedTour, phrase } from "./tour.mjs";
 import { performanceControls } from "./performance.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -33,6 +34,87 @@ function notify(message) {
 const key = () =>
   fixed || (gate.state === "locked" && !transition ? gate.locked : null);
 const player = performanceControls(engine, key, notify);
+const main = document.querySelector("main");
+const intro = $("tourCue").textContent;
+const spotlight = new URLSearchParams(location.search).get("tour") === "1";
+$("tour").classList.toggle("spotlight", spotlight);
+let heldKey;
+function tourControls(active) {
+  main.classList.toggle("guided", active);
+  $("hear").disabled = false;
+  $("tourLabel").textContent = active ? "Stop demo" : "Hear the switch";
+  $("tourIcon").innerHTML = icon(active ? "stop" : "play");
+  $("padTitle").textContent = active ? "Watch the pads" : "Play in scale";
+  $("guidedNotes").textContent = "";
+  player.guide(active);
+}
+const tour = guidedTour({
+  ready() {
+    // Enter only from a demo loop. Local files and input devices are never
+    // replaced, and a manual key hold is suspended only during this example.
+    heldKey = fixed;
+    fixed = null;
+    epoch++;
+    engine.stop();
+    tourControls(true);
+    render();
+    display();
+    $("tourCue").textContent = "Starting the built-in synth…";
+    $("tour").scrollIntoView({ block: "nearest" });
+    return player.ready();
+  },
+  play(index) {
+    if (index === 0) {
+      demoTrack(1);
+      loadTrack(demoTrack(0));
+      engine.play(track);
+      render();
+      frames();
+    } else loadTrack(demoTrack(1), true);
+  },
+  key,
+  synth: (...args) => engine.voice(...args),
+  light(degree, label) {
+    player.guide(true, degree, label);
+    [...$("phrase").children].forEach((el, i) =>
+      el.classList.toggle("lit", phrase[i] === degree),
+    );
+  },
+  cue(stage, notes) {
+    $("guidedNotes").textContent = notes?.join("  ·  ") ?? "Holding…";
+    $("tourCue").textContent =
+      stage === "first"
+        ? "Listen to four rising notes. The A pad starts on " + notes[0] + "."
+        : stage === "mix"
+          ? "The last note rings out. New notes wait while the tracks overlap."
+          : "Same four pads, lower notes. The A pad now plays " +
+            notes[0] +
+            ".";
+  },
+  finish(reason) {
+    engine.stop();
+    fixed = heldKey;
+    tourControls(false);
+    loadTrack(demoTrack(reason === "finished" ? 1 : 0));
+    $("tourCue").textContent =
+      reason === "finished"
+        ? fixed
+          ? "Your manual key is back. Press Play to try the pads."
+          : "Your turn. Press Play and try A, D, G, K on Paper Moon."
+        : intro;
+    if (reason === "error")
+      notify("Demo unavailable. Check your audio output and try again.");
+    if (reason === "unresolved")
+      notify("No clear key yet. Try the demo again.");
+  },
+});
+$("hear").onclick = () => (tour.active ? tour.stop() : tour.start());
+for (const id of ["midi", "guide", "adjust", "demo", "file", "live"])
+  $(id).addEventListener("click", () => tour.stop());
+window.addEventListener("blur", () => tour.stop());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) tour.stop();
+});
 for (const el of document.querySelectorAll("[data-icon]"))
   el.innerHTML = icon(el.dataset.icon);
 names.forEach((note, i) => {
@@ -86,19 +168,29 @@ function render() {
       : null;
     el.lastChild.textContent = label || names[i];
   });
-  $("tip").textContent = ready
-    ? "Tap a pad or use A S D F G H J K on your keyboard."
-    : "Pads paused. Held notes keep their original pitch.";
+  $("tour").hidden = !(track?.index >= 0);
+  $("hear").disabled = transition && !tour.active;
+  $("tip").textContent = tour.active
+    ? "Guided demo · Keyboard and MIDI input paused."
+    : ready
+      ? "Tap a pad or use A S D F G H J K on your keyboard."
+      : "Pads paused. Held notes keep their original pitch.";
   $("play").setAttribute(
     "aria-label",
-    stopMic ? "Disconnect input" : engine.track ? "Pause" : "Play",
+    tour.active
+      ? "Stop guided demo"
+      : stopMic
+        ? "Disconnect input"
+        : engine.track
+          ? "Pause"
+          : "Play",
   );
   $("play").innerHTML = icon(
-    stopMic ? "stop" : engine.track ? "pause" : "play",
+    stopMic || tour.active ? "stop" : engine.track ? "pause" : "play",
     26,
   );
   $("play").disabled = !track && !stopMic;
-  $("mix").disabled = transition;
+  $("mix").disabled = transition || tour.active;
   $("mixLabel").textContent = transition
     ? "Mixing…"
     : track?.index >= 0
@@ -141,7 +233,7 @@ function display() {
   const pos = duration ? time / duration : 1;
   draw(canvas, envelope, pos);
   seek.value = 1000 * pos;
-  seek.disabled = !track;
+  seek.disabled = !track || tour.active;
   seek.setAttribute("aria-valuetext", clock(time));
   $("elapsed").textContent = stopMic ? "LIVE" : clock(time);
   $("total").textContent = duration ? clock(duration) : "";
@@ -171,6 +263,7 @@ function loadTrack(next, mix = false) {
   const wasPlaying = !!engine.track;
   reset();
   track = next;
+  if (!tour.active) $("tourCue").textContent = intro;
   offset = 0;
   envelope = peaks(track.data);
   $("title").textContent = track.name;
@@ -198,6 +291,7 @@ function loadTrack(next, mix = false) {
   display();
 }
 function stop() {
+  if (tour.active) return tour.stop();
   epoch++;
   player.silence();
   engine.stop();
@@ -218,7 +312,7 @@ window.addEventListener("pagehide", stop);
 window.addEventListener("resize", display);
 $("volume").oninput = (e) => engine.level(+e.target.value / 100);
 $("play").onclick = async () => {
-  if (stopMic) {
+  if (stopMic || tour.active) {
     stop();
     return;
   }
@@ -228,7 +322,9 @@ $("play").onclick = async () => {
     clearInterval(tick);
   } else {
     try {
+      const request = epoch;
       await player.ready();
+      if (request !== epoch) return;
       engine.play(track, offset);
       frames();
       rescanFile();
@@ -254,7 +350,9 @@ seek.oninput = () => {
 };
 $("mix").onclick = async () => {
   try {
+    const request = epoch;
     await player.ready();
+    if (request !== epoch) return;
     loadTrack(demoTrack(track?.index === 0 ? 1 : 0), true);
   } catch {
     notify("Start browser audio and try again.");
