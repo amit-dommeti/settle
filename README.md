@@ -2,7 +2,7 @@
 
 **Play the same four keys over two different tracks.** Settle listens for the musical key, waits until the mix settles, then remaps eight pads to the new scale.
 
-**[Hear the switch in 11 seconds](https://amit-dommeti.github.io/settle/?tour=1)** · [Play the pads](https://amit-dommeti.github.io/settle/) · [Connect a controller or Ableton Live](docs/setup.md) · [See the detection experiment](docs/analysis.md) · [Run the tests](#run-locally)
+**[Hear the switch in 11 seconds](https://amit-dommeti.github.io/settle/?tour=1)** · [Play the pads](https://amit-dommeti.github.io/settle/) · [Connect a controller or Ableton Live](docs/setup.md) · [See the detection experiment](docs/analysis.md) · [Run the tests](#run-locally) · [Changelog](CHANGELOG.md)
 
 [![Night Shift in F-sharp minor, with the waveform, pitch evidence and eight playable notes](docs/images/night-shift.jpg)](https://amit-dommeti.github.io/settle/?tour=1)
 
@@ -22,7 +22,6 @@ The guided phrase uses the browser synth and the detected key. It never sends de
 
 Choose **Demo** to start over on *Night Shift*.
 
-
 1. Press **Play** on *Night Shift*. Tap **A**, **D**, **G**, **K** or use the matching pads. You just played F♯, A, C♯ and the next F♯.
 2. Hold **A** and choose **Mix to Paper Moon**. Listen for the sustained note. New notes pause during the overlap.
 3. Release **A**. Once the display says **D minor**, select **Pluck** and repeat the phrase. The same keys now play D, F, A and D.
@@ -32,6 +31,15 @@ Choose **Demo** to start over on *Night Shift*.
 | [![Pads wait while both loops play](docs/images/transition.jpg)](docs/images/transition.jpg) | [![Paper Moon locked in D minor with a new set of pads](docs/images/paper-moon.jpg)](docs/images/paper-moon.jpg) |
 
 The two loops are [original synthesized recordings](src/fixtures.mjs) generated in the browser. The demo can read ahead in each loop. Live audio arrives in real time and takes about five seconds to earn an initial lock.
+
+## Play chords with one finger
+
+In [the player](https://amit-dommeti.github.io/settle/), select **Chords** and tap **A H F G** in sequence. Each pad plays three notes. Hold one to see the notes and mix to the next loop to hear the same pattern in a new key.
+
+- *Night Shift* plays F♯m, D, Bm and C♯m.
+- *Paper Moon* plays Dm, B♭, Gm and Am.
+
+A held chord keeps its pitches until release. Select **Notes** to go back to single notes. For MIDI output, choose an instrument that can play three notes at once.
 
 ## The bug that shaped the product
 

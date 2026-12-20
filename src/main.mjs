@@ -170,11 +170,6 @@ function render() {
   });
   $("tour").hidden = !(track?.index >= 0);
   $("hear").disabled = transition && !tour.active;
-  $("tip").textContent = tour.active
-    ? "Guided demo · Keyboard and MIDI input paused."
-    : ready
-      ? "Tap a pad or use A S D F G H J K on your keyboard."
-      : "Pads paused. Held notes keep their original pitch.";
   $("play").setAttribute(
     "aria-label",
     tour.active

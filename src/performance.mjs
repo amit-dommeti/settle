@@ -5,13 +5,15 @@ import {
   degreeFor,
   scaleNote,
 } from "./mapping.mjs";
+import { soundNotes, triad } from "./chords.mjs";
 
 export function performanceControls(engine, getKey, notify) {
   const $ = (id) => document.getElementById(id);
   const voices = new Voices(),
     held = new Map(),
     pads = [];
-  let guiding = false,
+  let chords = false,
+    guiding = false,
     guidedPad = null,
     guidedLabel;
   let octave = 0,
@@ -23,21 +25,38 @@ export function performanceControls(engine, getKey, notify) {
     return engine.unlock(+$("volume").value / 100);
   }
   function draw() {
+    const key = getKey();
+    const labels = key && scaleLabels(key);
+    const chordMode = chords && !guiding;
+    const pressed = [...held.values()];
+    const shapes = key && chordMode ? pads.map((_, i) => triad(key, i)) : [];
     pads.forEach((pad, i) => {
-      const key = getKey();
+      // A held pad keeps both its sound and its original name through a mix.
+      const active = pressed.findLast((item) => item.degree === i);
+      const shape = active ? active.shape : shapes[i];
       const name =
-        guidedPad === i ? guidedLabel : key ? scaleLabels(key)[i] : "–";
+        guidedPad === i
+          ? guidedLabel
+          : active?.label ?? shape?.symbol ?? labels?.[i] ?? "–";
       pad.querySelector("strong").textContent = name;
       pad.setAttribute(
         "aria-label",
-        "Play " + name + " (" + shortcuts[i] + ")",
+        "Play " + (shape?.name ?? name) + " (" + shortcuts[i] + ")",
       );
-      pad.classList.toggle(
-        "active",
-        guidedPad === i || [...held.values()].includes(i),
-      );
+      pad.classList.toggle("active", guidedPad === i || !!active);
       pad.setAttribute("aria-disabled", String(!key));
     });
+    const lastChord = pressed.at(-1)?.shape;
+    $("tip").textContent = guiding
+      ? "Guided demo · Keyboard and MIDI input paused."
+      : !key
+        ? "Pads paused. Held notes keep their original pitch."
+        : lastChord
+          ? lastChord.name + "  ·  " + lastChord.tones.join(" + ")
+          : chordMode
+            ? "Try A H F G  ·  " +
+              [0, 5, 3, 4].map((i) => shapes[i].symbol).join("   ")
+            : "Tap a pad or use A S D F G H J K on your keyboard.";
     $("oct").textContent = "Oct " + (octave > 0 ? "+" : "") + octave;
     $("up").disabled = octave === 2;
     $("down").disabled = octave === -2;
@@ -53,32 +72,53 @@ export function performanceControls(engine, getKey, notify) {
     draw();
   }
   function end(id) {
-    voices.end(id);
+    held.get(id)?.release();
     held.delete(id);
     draw();
   }
   function press(id, degree, velocity = 100) {
     const key = getKey();
     if (guiding || !key || degree === null || held.has(id)) return;
-    const note = scaleNote(key, degree, octave - (preset === 1 ? 2 : 0));
-    if (note === null) return;
+    const shift = octave - (preset === 1 ? 2 : 0);
+    const shape = chords ? triad(key, degree, shift) : null;
+    const root = scaleNote(key, degree, shift);
+    // A controller at its upper limit cannot produce a complete triad.
+    if (root === null || (chords && !shape)) return;
     const device = output,
       channel = preset;
     if (!device) ready().catch(() => notify("Enable browser audio to play."));
-    held.set(id, degree);
+    const start = (n, v) => {
+      if (!device) {
+        // Balance the three combined synth voices against single notes.
+        return engine.voice(n, shape ? v / Math.sqrt(3) : v, channel);
+      }
+      device.send([0x90 + channel, n, v]);
+      return () => {
+        if (device.state === "connected") device.send([0x80 + channel, n, 0]);
+      };
+    };
     try {
-      voices.start(id, channel, note, velocity, (n, v) => {
-        if (!device) return engine.voice(n, v, channel);
-        device.send([0x90 + channel, n, v]);
-        return () => {
-          if (device.state === "connected") device.send([0x80 + channel, n, 0]);
-        };
-      });
+      const release = soundNotes(
+        voices,
+        shape?.notes ?? [root],
+        channel,
+        velocity,
+        start,
+      );
+      const label = shape?.symbol ?? scaleLabels(key)[((degree % 7) + 7) % 7];
+      held.set(id, { degree, label, shape, release });
     } catch {
-      held.delete(id);
       notify("Check the audio or MIDI connection.");
     }
     draw();
+  }
+  for (const button of $("harmony").children) {
+    button.onclick = () => {
+      chords = button.id === "chords";
+      $("single").setAttribute("aria-pressed", String(!chords));
+      $("chords").setAttribute("aria-pressed", String(chords));
+      draw();
+    };
   }
   shortcuts.forEach((letter, i) => {
     const pad = document.createElement("button");

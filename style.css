@@ -354,6 +354,17 @@ canvas,
 .player {
   margin-top: 18px;
 }
+#harmony {
+  flex: none;
+  margin-left: auto;
+}
+#chords[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--lime);
+}
+#tip {
+  white-space: pre-wrap;
+}
 .tools,
 .stepper {
   gap: 14px;
@@ -419,6 +430,12 @@ kbd {
   font-size: 1.9rem;
   letter-spacing: -1px;
   font-weight: 600;
+}
+/* Keep three-character chord names inside the eight-column tablet row. */
+@media (min-width: 621px) and (max-width: 1020px) {
+  .player:has(#chords[aria-pressed="true"]) .pad strong {
+    font-size: clamp(1.1rem, 3.12vw, 1.7rem);
+  }
 }
 .pad:first-child strong,
 .pad:last-child strong {
@@ -576,6 +593,20 @@ select {
     font-size: 1.45rem;
   }
 }
+@media (max-width: 700px) {
+  .player > .row:first-child {
+    flex-wrap: wrap;
+  }
+  .tools {
+    width: 100%;
+  }
+  #voices {
+    flex: 1;
+  }
+  #voices button {
+    flex: auto;
+  }
+}
 @media (max-width: 620px) {
   main {
     width: 94%;
@@ -662,11 +693,13 @@ select {
     height: 75px;
     padding-top: 12px;
   }
-  .player > .row:first-child {
-    flex-wrap: wrap;
+  #harmony {
+    width: auto;
+  }
+  .player h2 {
+    font-size: 1rem;
   }
   .tools {
-    width: 100%;
     gap: 8px;
   }
   .stepper button {
@@ -776,6 +809,7 @@ select {
   white-space: nowrap;
 }
 .guided .tools,
+.guided #harmony,
 #guidedNotes {
   display: none;
 }
@@ -892,7 +926,7 @@ select {
     padding: 3px;
     min-width: 19px;
   }
-  .guided .player h2 span:first-child {
+  .player h2 span:first-child {
     display: none;
   }
 }
