@@ -718,3 +718,181 @@ select {
 .pad[aria-disabled="true"] {
   opacity: 0.55;
 }
+
+/* Guided listening shares the player's display and never opens a modal. */
+#tour {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: -12px 0 16px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  border: 1px solid #343438;
+  background: #19191c;
+}
+#tour.spotlight,
+.guided #tour {
+  border-color: #687955;
+  background: linear-gradient(110deg, #272d22, #19191c 75%);
+}
+#hear {
+  flex: none;
+  min-width: 178px;
+  background: #353539;
+}
+#tour.spotlight #hear,
+.guided #hear {
+  color: var(--ink);
+  border-color: transparent;
+  background: var(--lime);
+}
+#hear:hover:not(:disabled) {
+  background: #47474c;
+}
+#tour.spotlight #hear:hover:not(:disabled),
+.guided #hear:hover:not(:disabled) {
+  background: #ebffc0;
+}
+#tourCue {
+  color: #e5e4e8;
+  line-height: 1.35;
+  font-size: 0.97rem;
+}
+#phrase {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+#phrase kbd {
+  text-align: center;
+}
+#phrase .lit {
+  color: var(--ink);
+  background: var(--orange);
+}
+.tourTime {
+  color: var(--muted);
+  font: 0.84rem var(--mono);
+  white-space: nowrap;
+}
+.guided .tools,
+#guidedNotes {
+  display: none;
+}
+.guided #guidedNotes {
+  display: block;
+  color: var(--lime);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.guided .player > .row:first-child {
+  min-height: 40px;
+}
+.guided .pad.active {
+  opacity: 1;
+}
+.guided .wave {
+  pointer-events: none;
+}
+@media (max-height: 850px) and (min-width: 826px) {
+  header {
+    margin: 15px 0 24px;
+  }
+  .track {
+    margin: 16px 0 12px;
+  }
+  .wave {
+    height: 58px;
+  }
+  .deckFooter {
+    margin-top: 12px;
+  }
+  section {
+    padding-block: 18px;
+  }
+  .pads {
+    margin: 14px 0;
+  }
+}
+@media (max-width: 825px) {
+  #tour {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    margin: -5px 0 12px;
+    gap: 9px;
+  }
+  #tourCue {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 0.92rem;
+  }
+  #hear {
+    min-width: 157px;
+    padding: 8px 11px;
+  }
+  .guided .deck > .row:first-child,
+  .guided .wave,
+  .guided .time,
+  .guided .deckFooter,
+  .guided .chart {
+    display: none;
+  }
+  .guided .track {
+    margin: 0;
+  }
+  .guided #art {
+    width: 66px;
+  }
+  .guided .readout {
+    display: block;
+  }
+  .guided .keyrow {
+    margin: 7px 0;
+  }
+  .guided .key {
+    font-size: 2rem;
+  }
+  .guided .player > .row:first-child {
+    min-height: 24px;
+  }
+  .guided .legend {
+    display: none;
+  }
+  .guided .pads {
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 620px) {
+  #tour {
+    margin-top: 0;
+    padding: 9px;
+  }
+  .tourTime {
+    display: none;
+  }
+  #tourCue {
+    min-height: 2.7em;
+  }
+  .guided #guidedNotes {
+    font-size: 0.97rem;
+  }
+  .guided .player h2 {
+    font-size: 1rem;
+  }
+  .guided .pad {
+    aspect-ratio: auto;
+    min-height: 72px;
+  }
+}
+@media (max-width: 365px) {
+  #phrase {
+    gap: 3px;
+  }
+  #phrase kbd {
+    padding: 3px;
+    min-width: 19px;
+  }
+  .guided .player h2 span:first-child {
+    display: none;
+  }
+}

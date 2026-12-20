@@ -11,6 +11,9 @@ export function performanceControls(engine, getKey, notify) {
   const voices = new Voices(),
     held = new Map(),
     pads = [];
+  let guiding = false,
+    guidedPad = null,
+    guidedLabel;
   let octave = 0,
     preset = 0,
     access,
@@ -22,21 +25,27 @@ export function performanceControls(engine, getKey, notify) {
   function draw() {
     pads.forEach((pad, i) => {
       const key = getKey();
-      const name = key ? scaleLabels(key)[i] : "–";
+      const name =
+        guidedPad === i ? guidedLabel : key ? scaleLabels(key)[i] : "–";
       pad.querySelector("strong").textContent = name;
       pad.setAttribute(
         "aria-label",
         "Play " + name + " (" + shortcuts[i] + ")",
       );
-      pad.classList.toggle("active", [...held.values()].includes(i));
+      pad.classList.toggle(
+        "active",
+        guidedPad === i || [...held.values()].includes(i),
+      );
       pad.setAttribute("aria-disabled", String(!key));
     });
     $("oct").textContent = "Oct " + (octave > 0 ? "+" : "") + octave;
     $("up").disabled = octave === 2;
     $("down").disabled = octave === -2;
-    $("route").textContent = output
-      ? output.name + " · Ch " + (preset + 1)
-      : "Built-in synth";
+    $("route").textContent = guiding
+      ? "Built-in synth"
+      : output
+        ? output.name + " · Ch " + (preset + 1)
+        : "Built-in synth";
   }
   function silence() {
     voices.silence();
@@ -50,7 +59,7 @@ export function performanceControls(engine, getKey, notify) {
   }
   function press(id, degree, velocity = 100) {
     const key = getKey();
-    if (!key || degree === null || held.has(id)) return;
+    if (guiding || !key || degree === null || held.has(id)) return;
     const note = scaleNote(key, degree, octave - (preset === 1 ? 2 : 0));
     if (note === null) return;
     const device = output,
@@ -192,5 +201,13 @@ export function performanceControls(engine, getKey, notify) {
     }
   };
   draw();
-  return { draw, silence, ready };
+  function guide(enabled, degree = null, label) {
+    if (enabled && !guiding) silence();
+    guiding = enabled;
+    guidedPad = degree;
+    guidedLabel = label;
+    $("pads").inert = enabled;
+    draw();
+  }
+  return { draw, silence, ready, guide };
 }
