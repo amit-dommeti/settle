@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.env*
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.aiff
+*.mid
+coverage/

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settle • Adaptive MIDI</title>
+    <meta
+      name="description"
+      content="Play over a DJ set with eight adaptive pads. Detect a key from local audio and switch scales when the music settles."
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="./assets/mark.svg" />
+    <script type="module" src="./src/main.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>
+          <img src="./assets/mark.svg" alt="" width="39" height="39" />Settle
+        </h1>
+        <span class="divider"></span><span class="tag">Adaptive MIDI</span>
+        <div class="right">
+          <button class="subtle" id="guide">
+            <span data-icon="help"></span>Quick guide
+          </button>
+          <button id="midi"><span data-icon="cable"></span>MIDI setup</button>
+          <button id="panic" title="Stop audio and release all notes (Esc)">
+            <span data-icon="stop"></span>Stop all
+          </button>
+        </div>
+      </header>
+      <div class="top">
+        <section class="deck">
+          <div class="row">
+            <h2><span data-icon="wave"></span>Audio source</h2>
+            <div class="seg" id="sources">
+              <button id="demo" aria-pressed="true">Demo</button>
+              <button id="file" aria-pressed="false">Open file</button>
+              <button id="live" aria-pressed="false">Live input</button>
+            </div>
+            <input hidden type="file" id="picker" accept="audio/*" />
+          </div>
+          <div class="track">
+            <div id="art" aria-hidden="true"></div>
+            <div class="trackMeta">
+              <span id="type" class="mono"></span>
+              <h3 id="title">Loading loop…</h3>
+              <span id="trackInfo"></span>
+            </div>
+            <button id="play" aria-label="Play" disabled>
+              <span data-icon="play"></span>
+            </button>
+          </div>
+          <div class="wave" id="seek">
+            <canvas aria-hidden="true"></canvas>
+            <input
+              type="range"
+              min="0"
+              max="1000"
+              step="1"
+              value="0"
+              aria-label="Track position"
+            />
+          </div>
+          <div class="row time">
+            <span id="elapsed">0:00</span><span id="total"></span>
+          </div>
+          <div class="row deckFooter">
+            <button id="mix" disabled>
+              <span data-icon="mix"></span
+              ><span id="mixLabel">Switch loop</span>
+            </button>
+            <label class="volume" title="Browser volume"
+              ><span data-icon="volume"></span
+              ><input
+                id="volume"
+                aria-label="Browser volume"
+                type="range"
+                min="0"
+                max="100"
+                value="64"
+            /></label>
+          </div>
+        </section>
+        <section class="readout">
+          <div class="row">
+            <h2><span data-icon="pitch"></span>Key detection</h2>
+            <button
+              id="adjust"
+              aria-label="Set key manually"
+              title="Set key manually"
+            >
+              <span data-icon="sliders"></span>
+            </button>
+          </div>
+          <div class="keyrow">
+            <div class="key" id="key">—</div>
+            <span id="wheel"></span>
+          </div>
+          <div class="row evidence">
+            <b id="status" role="status">Listening</b>
+            <div id="indicator" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div id="hint"></div>
+          <div
+            class="chart"
+            id="chroma"
+            role="img"
+            aria-label="Relative energy across twelve pitch classes"
+          ></div>
+        </section>
+      </div>
+      <section class="player">
+        <div class="row">
+          <h2><span data-icon="piano"></span>Play in scale</h2>
+          <div class="tools">
+            <div class="seg" id="voices">
+              <button aria-pressed="true">Keys</button
+              ><button aria-pressed="false">Bass</button
+              ><button aria-pressed="false">Pluck</button>
+            </div>
+            <div class="stepper">
+              <button id="down" aria-label="Lower octave">−</button
+              ><span id="oct">Oct 0</span
+              ><button id="up" aria-label="Raise octave">+</button>
+            </div>
+          </div>
+        </div>
+        <div id="pads" class="pads"></div>
+        <div class="row legend">
+          <span id="tip"
+            >Tap a pad or use A S D F G H J K on your keyboard.</span
+          ><span id="route">Built-in synth</span>
+        </div>
+      </section>
+      <footer>
+        <span>Audio stays on this device.</span
+        ><a
+          href="https://github.com/amit-dommeti/settle"
+          target="_blank"
+          rel="noopener"
+          >View source</a
+        >
+      </footer>
+      <dialog id="help">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <h3>Play your first phrase</h3>
+        <p>
+          Start <strong>Night Shift</strong> and play <kbd>A</kbd> <kbd>D</kbd>
+          <kbd>G</kbd> <kbd>K</kbd>. Hold a note and switch loops. Your note
+          keeps its pitch. New notes wait for three matching readings, then the
+          pads move to the new scale.
+        </p>
+        <h4>Bring your music</h4>
+        <p>
+          Open a local audio file, or choose a live audio input carrying your DJ
+          mix. Live audio is analyzed without playing it back. Use headphones to
+          keep the synth out of the detector.
+        </p>
+        <p>
+          Drums, sparse intros and relative keys can fool the detector. Use the
+          sliders icon to set a key by ear. Return to automatic detection when
+          ready.
+        </p>
+        <h4>Play in Ableton Live</h4>
+        <p>
+          In MIDI setup choose a controller input and a separate virtual output.
+          Arm an instrument track in Live on that output. C through the next C
+          on the white keys play the eight pads. Black keys are ignored.
+        </p>
+        <p>
+          <strong>Esc</strong> stops audio and releases notes when no panel is
+          open.
+        </p>
+      </dialog>
+      <dialog id="tune">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <h3>Set the key</h3>
+        <p>Hold a key through a sparse intro or override a reading by ear.</p>
+        <div class="row choices">
+          <label>Root<select id="root"></select></label
+          ><label
+            >Scale<select id="mode">
+              <option value="minor">Minor</option>
+              <option value="major">Major</option>
+            </select></label
+          >
+        </div>
+        <div class="row choices">
+          <button id="auto">Use detection</button
+          ><button id="pin" class="accent">Hold key</button>
+        </div>
+      </dialog>
+      <dialog id="ports">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <h3>MIDI setup</h3>
+        <p>
+          Choose a controller and a separate destination. Output replaces the
+          browser synth. Keys, Bass and Pluck send on channels 1, 2 and 3.
+        </p>
+        <button id="connect" class="accent">Connect MIDI devices</button>
+        <div id="portList" hidden>
+          <label>Play from<select id="input"></select></label
+          ><label>Send to<select id="output"></select></label>
+        </div>
+        <p id="midiInfo" role="status">
+          Optional. No connection is required to try the pads.
+        </p>
+      </dialog>
+      <dialog id="capture">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <h3>Live input</h3>
+        <p>
+          Use a line input or a virtual audio device carrying the deck mix. Your
+          browser will ask for microphone access. Settle does not record, upload
+          or monitor the feed through the speakers.
+        </p>
+        <label
+          >Audio input<select id="devices">
+            <option value="">System default</option>
+          </select></label
+        >
+        <button id="listen" class="accent">Start listening</button>
+        <p id="micState" role="status"></p>
+      </dialog>
+      <div id="notice" role="alert" hidden></div>
+    </main>
+  </body>
+</html>
