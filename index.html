@@ -130,6 +130,10 @@
             ><span id="padTitle">Play in scale</span>
           </h2>
           <span id="guidedNotes"></span>
+          <div id="harmony" class="seg" role="group" aria-label="Pad mode">
+            <button id="single" aria-pressed="true">Notes</button>
+            <button id="chords" aria-pressed="false">Chords</button>
+          </div>
           <div class="tools">
             <div class="seg" id="voices">
               <button aria-pressed="true">Keys</button
@@ -169,6 +173,14 @@
           <kbd>D</kbd> <kbd>G</kbd> <kbd>K</kbd>. Hold a note and switch loops.
           Your note keeps its pitch. New notes wait for three matching readings,
           then the pads move to the new scale.
+        </p>
+        <h4>Play chords with one finger</h4>
+        <p>
+          Choose <strong>Chords</strong> and tap <kbd>A</kbd> <kbd>H</kbd>
+          <kbd>F</kbd> <kbd>G</kbd> in order. Each pad plays three notes from
+          the current scale. Hold a pad to see its notes. A small m means minor,
+          and ° means diminished. Choose <strong>Notes</strong> to return to
+          single notes.
         </p>
         <h4>Bring your music</h4>
         <p>
@@ -216,6 +228,8 @@
         <p>
           Choose a controller and a separate destination. Output replaces the
           browser synth. Keys, Bass and Pluck send on channels 1, 2 and 3.
+          In Chords mode, each pad sends three notes. Choose an instrument
+          that can play all three at once.
         </p>
         <button id="connect" class="accent">Connect MIDI devices</button>
         <div id="portList" hidden>
