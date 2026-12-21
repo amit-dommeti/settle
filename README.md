@@ -2,7 +2,7 @@
 
 **Play the same four keys over two different tracks.** Settle listens for the musical key, waits until the mix settles, then remaps eight pads to the new scale.
 
-**[Hear the switch in 11 seconds](https://amit-dommeti.github.io/settle/?tour=1)** · [Play the pads](https://amit-dommeti.github.io/settle/) · [Connect a controller or Ableton Live](docs/setup.md) · [See the detection experiment](docs/analysis.md) · [Run the tests](#run-locally) · [Changelog](CHANGELOG.md)
+**[Hear the switch in 11 seconds](https://amit-dommeti.github.io/settle/?tour=1)** · [Play the pads](https://amit-dommeti.github.io/settle/) · [Connect a controller or Ableton Live](docs/setup.md) · [See the detection experiment](docs/analysis.md) · [Run the tests](#run-locally) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 [![Night Shift in F-sharp minor, with the waveform, pitch evidence and eight playable notes](docs/images/night-shift.jpg)](https://amit-dommeti.github.io/settle/?tour=1)
 
