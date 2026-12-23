@@ -1,0 +1,28 @@
+name: Settle audio checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reproduce the local model
+        run: |
+          node training/train.mjs
+          git diff --exit-code -- src/weights.mjs
+          node training/evaluate.mjs
+      - name: Run song, dropout, transition, MIDI and tour checks
+        env:
+          SETTLE_COMPARE: "1"
+        run: npm test
