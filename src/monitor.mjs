@@ -5,10 +5,13 @@ class WindowReader extends AudioWorkletProcessor {
     this.buffer = new Float32Array(3 * sampleRate);
     this.offset = 0;
   }
-  process(inputs) {
-    const input = inputs[0][0];
-    if (!input) return true;
-    for (const sample of input) {
+  process(inputs, outputs) {
+    const input = inputs[0]?.[0];
+    // A disconnected bus may send zero channels while the context runs.
+    // Preserve time so pre-dropout notes cannot keep the old key playable.
+    const frames = input?.length || outputs?.[0]?.[0]?.length || 0;
+    for (let i = 0; i < frames; i++) {
+      const sample = input?.[i] ?? 0;
       this.buffer[this.offset++] = sample;
       if (this.offset === this.buffer.length) {
         this.port.postMessage(this.buffer);

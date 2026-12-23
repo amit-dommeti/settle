@@ -1,3 +1,5 @@
+import { predictKey } from "./model.mjs";
+
 // Pitch classes are numbered C=0 through B=11. Keep a fixed FFT size and
 // decimate high-rate PCM so even the lower octaves have useful resolution.
 const SIZE = 4096;
@@ -136,7 +138,7 @@ const profiles = Object.entries(templates).map(([mode, template]) => [
 ]);
 const unit = (x) => Math.max(0, Math.min(1, x));
 
-function classify(chroma) {
+export function classify(chroma) {
   const peak = Math.max(...chroma);
   if (!peak) return null;
   const levels = Array.from(chroma, (x) => x / peak);
@@ -162,7 +164,10 @@ function classify(chroma) {
   const fit = unit((score - 0.3) / 0.52);
   const separation = 0.33 + 0.67 * unit(margin / 0.16);
   const confidence = fit * separation * modeSupport;
-  return { root, mode, confidence, chroma: levels, margin, score };
+  // Keep the two scores separate. Neither is calibrated accuracy.
+  const model = predictKey(levels);
+  const agrees = !!model?.accepted && model.root === root && model.mode === mode;
+  return { root, mode, confidence, chroma: levels, margin, score, model, agrees };
 }
 
 /**
@@ -229,6 +234,7 @@ export class KeyGate {
       key && key.root === result.root && key.mode === result.mode;
     if (
       result &&
+      result.agrees !== false &&
       Number.isFinite(result.confidence) &&
       result.confidence >= this.minConfidence
     ) {
