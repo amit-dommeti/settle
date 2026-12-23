@@ -1,8 +1,8 @@
-import { analyze, KeyGate } from "./analysis.mjs";
+import { analyze, KeyGate } from "./analysis.mjs?v=2";
 import { loops, makeLoop } from "./fixtures.mjs";
 import { camelot, names, scaleNote, scaleLabels } from "./mapping.mjs";
 import { icon, sleeve, peaks, draw } from "./graphics.mjs";
-import { Engine } from "./audio.mjs";
+import { Engine } from "./audio.mjs?v=2";
 import { guidedTour, phrase } from "./tour.mjs";
 import { performanceControls } from "./performance.mjs";
 
@@ -153,12 +153,22 @@ function render() {
   $("hint").textContent = fixed
     ? "The pads stay in this key until you return to detection."
     : ready
-      ? "Three readings agree. The pads are ready to play."
+      ? tour.active
+        ? "The model and musical rules agree. Follow the lit pads."
+        : "The model and musical rules agree. Play the pads."
       : transition
         ? "New notes wait while the two loops overlap."
         : gate.pending
           ? gate.count + " of 3 readings agree. Waiting for the next window."
           : "Waiting for a clear chord. You can also set the key by ear.";
+  $("rulesKey").textContent = last ? keyName(last) + (last.confidence < gate.minConfidence ? " · weak" : "") : "No signal";
+  $("modelKey").textContent = last?.model ? keyName(last.model) + (last.model.accepted ? "" : " · weak") : "Waiting";
+  $("nextKey").textContent = key() ? keyName(key()) : "Paused";
+  $("whyText").textContent = fixed || ready || transition || !last
+    ? $("hint").textContent
+    : !last.agrees
+      ? "The detectors lack a strong match. Held notes keep their pitch."
+      : $("hint").textContent;
   [...$("chroma").children].forEach((el, i) => {
     el.firstChild.style.height =
       Math.max(3, Math.round((last?.chroma[i] || 0) * 76)) + "%";
@@ -372,6 +382,7 @@ $("picker").onchange = async (e) => {
     );
   }
 };
+$("explain").onclick = () => $("reason").showModal();
 $("guide").onclick = () => $("help").showModal();
 $("midi").onclick = () => $("ports").showModal();
 $("adjust").onclick = () => {

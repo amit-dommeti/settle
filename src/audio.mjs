@@ -100,7 +100,7 @@ export class Engine {
   async prepareMonitor() {
     if (!this.worklet)
       this.worklet = this.ctx.audioWorklet.addModule(
-        new URL("./monitor.mjs", import.meta.url),
+        new URL("./monitor.mjs?v=2", import.meta.url),
       );
     await this.worklet;
   }
