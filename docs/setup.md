@@ -6,7 +6,7 @@
 
 Use the demo first. Press Play, choose Keys, and try A, D, G and K. An octave adjustment changes future notes. The volume control affects the browser audio. **Stop all** releases held notes and stops playback or the live input. Escape closes an open panel first.
 
-**Open file** reads a recording on this device. Try an unprotected WAV or MP3 between 9 seconds and 10 minutes, up to 60 MB. The browser must be able to decode it. Settle downmixes the file to mono, reads three windows near the beginning, then updates the estimate during playback. A drum-only intro may leave the pads silent. Seek to a melodic section or open the sliders beside **Key detection** and choose **Hold key**. Use **Use detection** to return to automatic mode.
+**Open file** reads a recording on this device. Try an unprotected WAV or MP3 between 5 seconds and 10 minutes, up to 60 MB. The browser must be able to decode it. Settle downmixes the file to mono, checks for three matching readings in up to nine seconds of audio, then updates the estimate during playback. A drum-only intro may leave the pads silent. Seek to a melodic section or open the sliders beside **Key detection** and choose **Hold key**. Use **Use detection** to return to automatic mode.
 
 Large compressed tracks expand in memory. Try a shorter clip if the browser struggles.
 

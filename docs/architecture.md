@@ -32,7 +32,7 @@ flowchart TD
 | Source | What the detector actually hears |
 | --- | --- |
 | [Demo loops](../src/fixtures.mjs) | The player can read ahead. During the built-in crossfade, new presses wait in automatic mode. After the fade the player checks the incoming loop alone. |
-| [Local file](../src/audio.mjs) | The browser decodes the file, scans three windows on load or seek, then checks the preceding three seconds during playback. |
+| [Local file](../src/audio.mjs) | The browser decodes the file, looks for the first three matching windows at one-second intervals in up to nine seconds on load or seek, then checks the preceding three seconds during playback. |
 | [Live input](../src/monitor.mjs) | A worklet sends the selected mix to the main thread, including any overlap. Its audio output stays silent to avoid doubling the mix. |
 
 The [analyzer](../src/analysis.mjs) groups spectral peaks into twelve pitch classes and scores major and minor keys. Conflicting thirds weaken the result. The [learned model](model.md) uses 26 fitted coefficients to rank those same 24 keys. A **new** key needs three consecutive matches. Each match requires template strength of at least 0.55, a model score of at least 0.50 with a lead of at least 0.20, and agreement on root and mode. On a fresh live stream, the earliest lock is about five seconds in.

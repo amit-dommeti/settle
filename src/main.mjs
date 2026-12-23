@@ -1,8 +1,9 @@
+import { scanFile } from "./file-scan.mjs";
 import { analyze, KeyGate } from "./analysis.mjs?v=2";
 import { loops, makeLoop } from "./fixtures.mjs";
 import { camelot, names, scaleNote, scaleLabels } from "./mapping.mjs";
 import { icon, sleeve, peaks, draw } from "./graphics.mjs";
-import { Engine } from "./audio.mjs?v=2";
+import { Engine } from "./audio.mjs?v=3";
 import { guidedTour, phrase } from "./tour.mjs";
 import { performanceControls } from "./performance.mjs";
 
@@ -290,7 +291,8 @@ function loadTrack(next, mix = false) {
     if (!wasPlaying) frames();
   } else {
     engine.stop();
-    for (const start of [0, 3, 6]) scanWindow(start);
+    if (track.index === -1) last = scanFile(track, 0, gate);
+    else for (const start of [0, 3, 6]) scanWindow(start);
   }
   render();
   display();
@@ -305,6 +307,7 @@ function stop() {
   else {
     clearInterval(tick);
     offset = 0;
+    if (track?.index === -1) last = scanFile(track, 0, gate);
     render();
     display();
   }
@@ -344,12 +347,8 @@ seek.oninput = () => {
   offset = ((+seek.value / 1000) * (track.data.length - 1)) / track.rate;
   if (engine.track) engine.play(track, offset);
   if (track.index < 0) {
-    gate.reset();
-    const from = Math.max(
-      0,
-      Math.min(offset, track.data.length / track.rate - 9),
-    );
-    for (const t of [0, 3, 6]) scanWindow(from + t);
+    last = scanFile(track, offset, gate);
+    render();
   }
   display();
 };

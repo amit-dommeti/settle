@@ -19,6 +19,7 @@ I DJ in Rekordbox and wanted to play synth lines in Ableton Live. When I finish 
 | 3 · Make it audible | Add a synth-only guided phrase and one-finger chords. | Follow the lights, then select **Chords**. |
 | 4 · Give the model a veto | Train a local classifier to check the musical rules. | Open **Why this key?** or choose **AI veto** in the lab. |
 | 5 · Test failure and recovery | Run unfamiliar arrangements through the player and advance the analysis clock through missing audio. | Inspect [song coverage](docs/song-tests.md) and [dropout recovery](docs/booth-tests.md). |
+| 6 · Open shorter loops | Catch a run of three readings between the original scan points. Five seconds of audio now suffice for a file to qualify. | [Reproduce the B♭ major import](docs/song-tests.md#a-separate-bug-in-file-import). |
 
 ## How the AI works
 

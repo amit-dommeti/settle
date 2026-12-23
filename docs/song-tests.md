@@ -17,6 +17,12 @@ The [runner](../tests/songs.test.mjs) feeds only waveform samples and sample rat
 
 The four missed house keys were D major, A major, D minor and F♯ minor. In Glass Arcade the changing chords leave just six complete readings in 8.73 seconds. No transposition produced three qualifying readings of the same key in a row.
 
+## A separate bug in file import
+
+A B♭ major render of Side Street exposed a gap. On file open the original scanner sampled seconds 0, 3 and 6. The middle reading was too weak. Three valid windows in a row actually began at seconds 4, 5 and 6. The [revised file scanner](../src/file-scan.mjs) advances one second at a time over up to nine seconds, stopping at the first lock. A seek starts fresh. It never pads a short clip or joins a partial streak to replayed evidence.
+
+The [import regression](../tests/file-scan.test.mjs) compares these opening scans on the same audio. Side Street improved from 8 to 24 clean locks across its 24 transpositions. After Hours and Glass Arcade both run under the former nine-second minimum. Lowering the minimum to five seconds allows three complete rolling windows. The two newly eligible scores yielded 20 and zero clean locks respectively. These are repeat checks on the same arrangements used to find the problem.
+
 ## What did the model change?
 
 Running these same renders before and after the learned check produced the same lock counts. Across 480 windows, the classifier rejected two otherwise eligible readings on After Hours. Both had proposed the intended key. Neither rejection changed the final count of playable clips. This experiment shows the cost of an extra check and provides no evidence of an accuracy gain from the model.

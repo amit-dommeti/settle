@@ -1,5 +1,9 @@
 # Settle changelog
 
+## 2026-12-23 · 0.2.1
+
+- Changed [file import](docs/song-tests.md#a-separate-bug-in-file-import) to check a fresh three-second window every second. A B♭ major test had exposed a missed streak between fixed scan points. The file minimum is now five seconds, enough for three complete windows.
+
 ## 2026-12-23 · 0.2.0
 
 - Added a [40-second film](https://amit-dommeti.github.io/settle/film.html) with an original soundtrack, a keyboard walkthrough and an interactive [mix lab](https://amit-dommeti.github.io/settle/film.html#lab). Compare a solo track with two ways a blend can fool a detector.

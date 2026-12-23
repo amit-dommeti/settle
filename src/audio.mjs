@@ -87,8 +87,8 @@ export class Engine {
     if (file.size > 60 * 1024 ** 2)
       throw Error("Choose a file smaller than 60 MB.");
     const buffer = await this.ctx.decodeAudioData(await file.arrayBuffer());
-    if (buffer.duration < 9 || buffer.duration > 600)
-      throw Error("Choose a track between 9 seconds and 10 minutes.");
+    if (buffer.duration < 5 || buffer.duration > 600)
+      throw Error("Choose a track between 5 seconds and 10 minutes.");
     const data = new Float32Array(buffer.length);
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
       const track = buffer.getChannelData(channel);
