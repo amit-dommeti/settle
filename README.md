@@ -1,12 +1,48 @@
-# Settle
+# Settle · Same hands. New key.
 
-**Play the same four keys over two different tracks.** Settle listens for the musical key, waits until the mix settles, then remaps eight pads to the new scale.
+I DJ in Rekordbox and wanted to play synth lines in Ableton Live. When I finish a transition, my hands leave the decks and land on a keyboard. I built Settle so the same four fingers can play a phrase in the incoming track’s key.
 
-**[Hear the switch in 11 seconds](https://amit-dommeti.github.io/settle/?tour=1)** · [Play the pads](https://amit-dommeti.github.io/settle/) · [Connect a controller or Ableton Live](docs/setup.md) · [See the detection experiment](docs/analysis.md) · [Run the tests](#run-locally) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
+**[Watch the 40-second film](https://amit-dommeti.github.io/settle/film.html)** · **[Hear the switch in 11 seconds](https://amit-dommeti.github.io/settle/?tour=1)** · [Mix the tracks yourself](https://amit-dommeti.github.io/settle/film.html#lab) · [Download the film](https://amit-dommeti.github.io/settle/assets/Settle.mp4)
 
-[![Night Shift in F-sharp minor, with the waveform, pitch evidence and eight playable notes](docs/images/night-shift.jpg)](https://amit-dommeti.github.io/settle/?tour=1)
+[![Play Settle, a 40-second film with two original tracks, on-device key detection and a four-pad performance](assets/film.jpg)](https://amit-dommeti.github.io/settle/film.html)
 
-I wanted to play bass and synth parts over a DJ set. During a transition my hands are busy with the decks. By the time I reach for the keyboard, I want the right notes under my fingers. That made **when to switch** as important as identifying the key.
+[How the AI works](docs/model.md) · [Song tests](docs/song-tests.md) · [Architecture](docs/architecture.md) · [Controller and Ableton setup](docs/setup.md) · [Feature history](CHANGELOG.md)
+
+## The decision behind the instrument
+
+**What should happen when I press the next pad?** A wrong guess can change eight notes at once. I’d rather miss the first beat of a phrase than have the scale shift under my hand. Settle lets two detectors check each other and keeps a held note sounding at its original pitch.
+
+| Increment | What changed | How to hear or inspect it |
+| --- | --- | --- |
+| 1 · One fingering | Map white keys and touch pads to eight scale degrees. | Play A D G K on the first track. |
+| 2 · Protect the transition | Wait for three matching readings and preserve each held note until release. | Hold a note and mix to the second track. |
+| 3 · Make it audible | Add a synth-only guided phrase and one-finger chords. | Follow the lights, then select **Chords**. |
+| 4 · Give the model a veto | Train a local classifier to check the musical rules. | Open **Why this key?** or choose **AI veto** in the lab. |
+| 5 · Test failure and recovery | Run unfamiliar arrangements through the player and advance the analysis clock through missing audio. | Inspect [song coverage](docs/song-tests.md) and [dropout recovery](docs/booth-tests.md). |
+
+## How the AI works
+
+1. **Listen.** A three-second audio window becomes twelve pitch levels. C notes in different octaves count toward the same pitch. The detector receives samples and a sample rate. It has no access to track titles or expected keys.
+2. **Predict.** A small classifier trained on 12,288 synthetic pitch patterns ranks 24 major and minor keys. A separate set of musical rules scores how well each scale fits and penalizes conflicting notes. Both run locally in the browser.
+3. **Decide.** Either detector can block a change. Three strong matches in a row unlock a new scale. The note mapper handles the next press. A manual hold lets the player take over by ear.
+
+[Training code](training/train.mjs) · [26 learned coefficients](src/weights.mjs) · [Prediction code](src/model.mjs) · [Decision thresholds](docs/analysis.md)
+
+### Try to fool it
+
+[Open the mix lab](https://amit-dommeti.github.io/settle/film.html#lab), choose **AI veto**, then **Play mix**. At 77% Night Shift and 23% Paper Moon, the musical rules accept F♯ minor three times. The middle reading is too weak for the model. At **50 / 50** both briefly suggest D major, even though both tracks are minor. Conflicting notes lower the rule score, so the pads still wait.
+
+[![Settle mixing 77 percent Night Shift and 23 percent Paper Moon. The second model reading breaks the three-window streak.](docs/images/mix-lab.jpg)](https://amit-dommeti.github.io/settle/film.html#lab)
+
+### Did the extra check help?
+
+| Test | Result | What it tells me |
+| --- | --- | --- |
+| [3,072 held-out synthetic pitch patterns](docs/model.md) | Wrong calls fell from 174 to 119. The extra check also withheld 54 correct calls. | The model made individual decisions more selective. These patterns skip audio extraction. |
+| [72 four-bar audio excerpts](docs/song-tests.md) | 44 clean locks, 28 without a lock and zero wrong locks. The model left these totals unchanged. | Three original arrangements in all 24 keys exposed a weakness on fast chord changes. |
+| [100 rolling audio windows](docs/booth-tests.md) | Three new grooves tested at 44.1 and 48 kHz with hiss, overlap and channel loss. | A dropped input can no longer freeze an old playable key while the audio clock runs. |
+
+These are synthetic tests. The next field test is a set of real, annotated transitions with a DJ marking the first beat they would play. I’d track wrong changes, wait time and how often the pads remain silent together.
 
 ## Hear the switch
 
@@ -17,6 +53,8 @@ I wanted to play bass and synth parts over a DJ set. During a transition my hand
 | A · D · G · K play F♯ · A · C♯ · F♯ | The last note rings out. The pads wait for the incoming key. | A · D · G · K play D · F · A · D |
 
 The guided phrase uses the browser synth and the detected key. It never sends demo notes to a connected MIDI instrument. Stop it at any time with **Stop demo** or **Esc**. The player restores your sound, octave, manual key and MIDI routing.
+
+[![Night Shift locked in F-sharp minor with eight playable pads](docs/images/night-shift.jpg)](https://amit-dommeti.github.io/settle/?tour=1)
 
 ## Play it yourself
 
@@ -39,19 +77,7 @@ In [the player](https://amit-dommeti.github.io/settle/), select **Chords** and t
 - *Night Shift* plays F♯m, D, Bm and C♯m.
 - *Paper Moon* plays Dm, B♭, Gm and Am.
 
-A held chord keeps its pitches until release. Select **Notes** to go back to single notes. For MIDI output, choose an instrument that can play three notes at once.
-
-## The bug that shaped the product
-
-A mix of F♯ minor and D minor briefly looked like **D major**. Both tracks contributed notes to a very convincing chord. A simple “pick the strongest key” rule would have moved the pads to a scale that neither track used.
-
-| Iteration | What changed | Cost |
-| --- | --- | --- |
-| Map the scale | Use the same white keys for every scale and keep an override for playing by ear. | Chromatic passing notes are outside this layout. |
-| Test the overlap | Reduce the score when both major and minor thirds are prominent. The example fell from 0.77 to 0.36 on a 0–1 strength scale. | Bluesy or borrowed chords can also lower the score. |
-| Protect a phrase | Require three agreeing readings. Remember which pitch and output each held note started on. | The player waits longer for a new mapping. |
-
-[Reproduce the overlap test](tests/analysis.test.mjs) · [Read the signal-processing notes](docs/analysis.md) · [Inspect note ownership](src/mapping.mjs)
+A held chord keeps its pitches until release. Select **Notes** to go back to single notes. [View the chord layout](docs/images/settle-chords.jpg). For MIDI output, choose an instrument that can play three notes at once.
 
 ## What works today
 
@@ -59,7 +85,7 @@ A mix of F♯ minor and D minor briefly looked like **D major**. Both tracks con
 - **Optional hardware.** Route a controller through Web MIDI to a virtual MIDI bus. Keys, Bass and Pluck use separate channels for instruments you choose in Live.
 - **A deliberate boundary.** Settle estimates musical key from audio. It cannot identify song titles, read a Rekordbox library, control a deck or configure Ableton instruments automatically.
 
-I tested synthesized chords, two original loops, their overlap, a WAV import and browser playback. Real mixes, room noise and physical controller routing still need field testing. My next test would measure wrong switches per transition alongside time to a usable key and the share of a set that stays unresolved.
+The film uses the two original loops and pitches calculated by Settle. It combines the actual player screen with enlarged, beat-synced views of the notes and readings. Physical MIDI hardware, host routing and commercial recordings still need field testing.
 
 ## Run locally
 
@@ -69,10 +95,12 @@ No bundler or npm dependencies. From the clone, start a static server with Pytho
 python3 -m http.server 8030 --bind 127.0.0.1
 ```
 
-Open [the local player](http://127.0.0.1:8030/). In a second terminal run `npm test`.
+Open [the local player](http://127.0.0.1:8030/). In a second terminal run `npm test`. To reproduce the longer listening comparison, run `SETTLE_COMPARE=1 npm test`. To retrain and verify the model, run `node training/train.mjs` and `node training/evaluate.mjs`.
 
 | Code | Responsibility |
 | --- | --- |
+| [model.mjs](src/model.mjs) · [training](training/) | Learn and score 24 possible keys locally. |
+| [experiment.mjs](src/experiment.mjs) · [lab tests](tests/experiment.test.mjs) | Compare the detectors on the exact blend the visitor hears. |
 | [analysis.mjs](src/analysis.mjs) · [monitor.mjs](src/monitor.mjs) | Turn audio into pitch evidence and decide when a key is stable. |
 | [mapping.mjs](src/mapping.mjs) · [performance.mjs](src/performance.mjs) | Route keyboard, pointer and MIDI events. Release held notes safely. |
 | [audio.mjs](src/audio.mjs) · [fixtures.mjs](src/fixtures.mjs) | Decode recordings, synthesize sounds and crossfade the demo. |

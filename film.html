@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101012">
+  <title>Settle · Same hands. New key.</title>
+  <meta name="description" content="Watch two DJ tracks change the notes under your fingers. Then blend them yourself and see a small audio model decide when to wait.">
+  <meta property="og:image" content="https://amit-dommeti.github.io/settle/assets/film.jpg">
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./film.css">
+  <script type="module" src="./src/film.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="./assets/mark.svg" width="34" height="34" alt="">Settle</a>
+    <nav><a href="#lab">Mix lab</a><a class="cta" href="./?tour=1">Play the pads ↗</a></nav>
+  </header>
+  <main>
+    <section id="film" aria-label="Film">
+      <div class="cinema">
+      <button type="button" aria-label="Play the 40-second film" id="startFilm" hidden></button>
+      <video controls playsinline preload="none" poster="./assets/film.jpg" aria-label="Same hands. New key. A Settle demonstration with music and on-screen text.">
+        <source src="./assets/Settle.mp4" type="video/mp4">
+        <track kind="captions" src="./assets/film.vtt" srclang="en" label="English">
+      </video>
+      </div>
+      <div class="below">
+        <span>Original music · Headphones recommended</span>
+        <a href="./assets/Settle.mp4" download>Download film ↓</a>
+      </div>
+    </section>
+    <section id="lab">
+      <p class="kicker">01 / MIX LAB</p>
+      <h1>Would you switch keys?</h1>
+      <p class="lede">Slide between the two recordings. Settle checks three sections of your mix. One uncertain reading can stop all eight pads from changing.</p>
+      <div class="console">
+        <div class="decks">
+          <div><span id="artA"></span><div>Night Shift<small id="gainA"></small></div></div>
+          <div><div>Paper Moon<small id="gainB"></small></div><span id="artB"></span></div>
+        </div>
+        <canvas aria-hidden="true"></canvas>
+        <input type="range" min="0" max="100" value="50" id="mix" aria-label="Paper Moon share of the mix">
+        <div class="presets" aria-label="Compare four blends">
+          <button data-gain="0">Solo A</button>
+          <button data-gain="23">AI veto</button>
+          <button data-gain="50">50 / 50</button>
+          <button data-gain="100">Solo B</button>
+        </div>
+        <div class="transport">
+          <button class="cta" id="play">▶ Play mix</button>
+          <strong id="outcome" role="status">Checking…</strong>
+        </div>
+        <p id="reason"></p>
+      </div>
+      <section class="measurements" aria-label="Readings by window">
+        <div class="trace header"><span>Time</span><span>Musical rules</span><span>AI model</span><span>Decision</span></div>
+        <div id="readings"></div>
+      </section>
+      <p class="note">Each column shows the leading guess, even when it’s weak. A check needs a strong match from both detectors. These nine-second previews read ahead. Live audio arrives one second at a time.</p>
+    </section>
+    <section id="story">
+      <p class="kicker">02 / INSIDE THE INSTRUMENT</p>
+      <h2>Why the pause matters</h2>
+      <div class="steps">
+        <article><h3>Listen</h3><p>Group frequencies into twelve notes. A high D and a low D both add evidence for D. The track title stays out of the calculation.</p></article>
+        <article><h3>Check twice</h3><p>A model trained on 12,288 synthetic pitch patterns ranks 24 keys. Hand-written musical rules check the same notes for clues like competing major and minor thirds.</p></article>
+        <article><h3>Keep the groove</h3><p>Three strong matches in a row unlock a new scale. A held note rings at its original pitch. Only the next press gets the new mapping.</p></article>
+      </div>
+      <div class="end"><a href="./?tour=1" class="cta">Play the 11-second demo ↗</a><a href="https://github.com/amit-dommeti/settle/blob/main/docs/model.md">See model results</a></div>
+    </section>
+  </main>
+  <footer><a href="https://github.com/amit-dommeti">Amit Dommeti</a><a href="https://github.com/amit-dommeti/settle">View source ↗</a></footer>
+</body>
+</html>

@@ -803,10 +803,37 @@ select {
   color: var(--ink);
   background: var(--orange);
 }
-.tourTime {
-  color: var(--muted);
-  font: 0.84rem var(--mono);
+.filmLink {
+  color: var(--lime);
+  font-size: .9rem;
+  font-weight: 650;
   white-space: nowrap;
+  text-underline-offset: 4px;
+}
+#explain {
+  margin-left: auto;
+  margin-right: 8px;
+  min-height: 36px;
+  padding: 5px;
+  font-size: .85rem;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.why {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  background: #101014;
+  padding: 16px;
+  border-radius: 12px;
+}
+.why dd { color: var(--lime); text-align: right; margin: 0; }
+@media(max-width: 1020px) {
+  .readout h2 { font-size: 1rem; }
+  .readout h2 span { display: none; }
+  #explain { font-size: .79rem; margin-right: 3px; }
 }
 .guided .tools,
 .guided #harmony,
@@ -901,9 +928,11 @@ select {
     margin-top: 0;
     padding: 9px;
   }
-  .tourTime {
-    display: none;
-  }
+  #tour { grid-template-columns: auto 1fr; }
+  .filmLink { justify-self: end; }
+  #phrase { display: none; }
+  .guided #phrase { display: flex; }
+  .guided #tour .filmLink { display: none; }
   #tourCue {
     min-height: 2.7em;
   }
@@ -929,4 +958,12 @@ select {
   .player h2 span:first-child {
     display: none;
   }
+}
+/* No dark intermediate frame while the note label changes to black. */
+.pad { transition: none; }
+@media (max-width: 365px) {
+  header { gap: 3px; }
+  h1 { font-size: 1.25rem; }
+  h1 img { width: 25px; height: 25px; }
+  .right button { padding: 6px; }
 }

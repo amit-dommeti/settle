@@ -1,6 +1,6 @@
 # When should the pads change key?
 
-A DJ can play over an incoming track a few seconds late. A mid-phrase remap can put the next note in a different scale. Settle therefore makes two separate decisions. The analyzer proposes a key. A small state machine decides when to publish it.
+A DJ can play over an incoming track a few seconds late. A mid-phrase remap can put the next note in a different scale. Settle therefore makes two separate decisions. The template and a trained classifier both propose a key. A small state machine decides when to publish it.
 
 ## A failure that changed the design
 
@@ -23,7 +23,9 @@ There is no estimate when fewer than three pitch classes stand out. A C and a G 
 
 ## Publishing rules
 
-By default a result needs strength ≥ 0.55. Each call to `gate.push(result)` represents a fresh window. Reusing a buffer simply counts the same evidence twice.
+Every production reading includes a [model check](model.md). The template needs strength ≥ 0.55. The classifier must agree on the root and mode, score ≥ 0.50 and lead the runner-up by ≥ 0.20. A disagreement breaks the streak. In the 50/50 example both scorers actually propose D major in the middle window. The conflicting thirds are what stop that reading. In the [77/23 blend](https://amit-dommeti.github.io/settle/film.html#lab), choose **AI veto** to see the reverse. The template clears the threshold but the classifier’s weak middle score breaks the run.
+
+Each call to `gate.push(result)` represents a fresh window. Reusing a buffer simply counts the same evidence twice.
 
 | State | What happened | What the gate returns |
 | --- | --- | --- |

@@ -8,9 +8,9 @@
       name="description"
       content="Play over a DJ set with eight adaptive pads. Detect a key from local audio and switch scales when the music settles."
     />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=2" />
     <link rel="icon" href="./assets/mark.svg" />
-    <script type="module" src="./src/main.mjs"></script>
+    <script type="module" src="./src/main.mjs?v=2"></script>
   </head>
   <body>
     <main>
@@ -35,12 +35,12 @@
           ><span id="tourLabel">Hear the switch</span>
         </button>
         <p id="tourCue" role="status">
-          Watch the same four pads change notes as the music shifts.
+          Two tracks, four pads. Hear the key change in 11 seconds.
         </p>
         <div id="phrase" aria-hidden="true">
           <kbd>A</kbd><kbd>D</kbd><kbd>G</kbd><kbd>K</kbd>
         </div>
-        <span class="tourTime">11 sec</span>
+        <a class="filmLink" href="./film.html">Watch film</a>
       </aside>
       <div class="top">
         <section class="deck">
@@ -98,6 +98,7 @@
         <section class="readout">
           <div class="row">
             <h2><span data-icon="pitch"></span>Key detection</h2>
+            <button id="explain" aria-haspopup="dialog">Why this key?</button>
             <button
               id="adjust"
               aria-label="Set key manually"
@@ -163,6 +164,19 @@
           >View source</a
         >
       </footer>
+      <dialog id="reason">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <h3>Inside the detector</h3>
+        <p>Each reading starts with three seconds of sound. The bars group notes across octaves into twelve pitches. Two listeners use those same bars.</p>
+        <dl class="why">
+          <dt>Musical rules</dt><dd id="rulesKey"></dd>
+          <dt>Trained model</dt><dd id="modelKey"></dd>
+          <dt>Next press</dt><dd id="nextKey"></dd>
+        </dl>
+        <p id="whyText"></p>
+        <p>The rules check which scale fits. A small model trained on synthetic examples ranks all 24 major and minor keys. Both run on this device. The pads wait for three strong matches before switching.</p>
+        <a class="filmLink" href="./film.html#lab">Mix two songs and test the model →</a>
+      </dialog>
       <dialog id="help">
         <form method="dialog"><button aria-label="Close">×</button></form>
         <h3>Play your first phrase</h3>

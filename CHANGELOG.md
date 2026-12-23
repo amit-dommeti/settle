@@ -1,5 +1,12 @@
 # Settle changelog
 
+## 2026-12-23 · 0.2.0
+
+- Added a [40-second film](https://amit-dommeti.github.io/settle/film.html) with an original soundtrack, a keyboard walkthrough and an interactive [mix lab](https://amit-dommeti.github.io/settle/film.html#lab). Compare a solo track with two ways a blend can fool a detector.
+- Trained a [local key classifier](docs/model.md) offline. A key change now requires the classifier and the musical rules to agree three times. **Why this key?** shows the two readings and the state of the next press.
+- Added [independent arrangement tests](docs/song-tests.md) in all 24 keys. Reported both wrong switches and the time spent waiting, including an arrangement that ended before the first lock.
+- Fixed a [live audio dropout](docs/booth-tests.md) where a missing channel could keep the old key playable. The rolling window now advances through the gap.
+
 ## 2026-12-20
 
 - **Play a chord with one finger.** Added a Chords mode beside Notes. Each pad plays three notes from the current scale. Try A, H, F, G on Night Shift, then play the same sequence after the transition. The chord names and notes change with the key. [Screenshot](docs/images/settle-chords.jpg) · [Open demo](https://amit-dommeti.github.io/settle/)
