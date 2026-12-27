@@ -5,7 +5,7 @@ import { camelot, names, scaleNote, scaleLabels } from "./mapping.mjs";
 import { icon, sleeve, peaks, draw } from "./graphics.mjs";
 import { Engine } from "./audio.mjs?v=3";
 import { guidedTour, phrase } from "./tour.mjs";
-import { performanceControls } from "./performance.mjs";
+import { performanceControls } from "./performance.mjs?v=2";
 
 const $ = (id) => document.getElementById(id);
 const gate = new KeyGate(),

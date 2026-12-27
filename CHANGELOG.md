@@ -1,5 +1,9 @@
 # Settle changelog
 
+## 2026-12-27
+
+- Added a **Letter shortcuts** checkbox so single-key pad commands can be turned off while using the keyboard to navigate. In the [player](https://amit-dommeti.github.io/settle/), uncheck it below the pads, then tab to a pad and press **Enter** or **Space** to play it. Touch and MIDI controls remain available.
+
 ## 2026-12-23 · 0.2.1
 
 - Changed [file import](docs/song-tests.md#a-separate-bug-in-file-import) to check a fresh three-second window every second. A B♭ major test had exposed a missed streak between fixed scan points. The file minimum is now five seconds, enough for three complete windows.

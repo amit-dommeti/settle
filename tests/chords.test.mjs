@@ -80,19 +80,23 @@ test("a failed third tone releases the others without cutting a shared note", ()
 });
 
 // Drive the real performance controls with just the UI surface they need.
-test("a held chord survives a mix and mode change, and the tour stays monophonic", (t) => {
+test("a held chord survives a mix and mode change, and the tour stays monophonic", async (t) => {
   const handlers = {};
   const control = (id) => ({
     id,
     children: [],
+    style: {},
     classList: { toggle() {} },
     append(node) { this.children.push(node); },
     querySelector() { return this; },
+    setPointerCapture() {},
     setAttribute(name, value) { this[name] = value; },
   });
   const ids = ["pads", "tip", "route", "oct", "up", "down", "voices",
-    "harmony", "chords", "single", "connect", "volume"];
+    "harmony", "chords", "single", "connect", "volume", "keyboard-shortcuts"];
   const ui = Object.fromEntries(ids.map((id) => [id, control(id)]));
+  const toggle = ui["keyboard-shortcuts"];
+  toggle.checked = true;
   ui.harmony.children = [ui.single, ui.chords];
   globalThis.document = {
     getElementById: (id) => ui[id],
@@ -146,4 +150,25 @@ test("a held chord survives a mix and mode change, and the tour stays monophonic
   press("A");
   handlers.blur();
   assert.deepEqual(sounds.slice(-6), [62, 65, 69, -62, -65, -69]);
+
+  await t.test("disabling letter shortcuts releases only computer-key notes", () => {
+    ui.single.onclick();
+    sounds.length = 0;
+    press("A");
+    ui.pads.children[1].onpointerdown({ button: 0, pointerId: 4 });
+    toggle.checked = false;
+    toggle.onchange();
+    release("A");
+    press("D");
+    assert.deepEqual(sounds, [62, 64, -62]);
+    assert.equal(first["aria-label"], "Play D");
+    assert.match(ui.tip.textContent, /Enter or Space/);
+    ui.pads.children[1].onlostpointercapture({ pointerId: 4 });
+    assert.equal(sounds.at(-1), -64);
+    toggle.checked = true;
+    toggle.onchange();
+    press("A");
+    release("A");
+    assert.deepEqual(sounds.slice(-2), [62, -62]);
+  });
 });

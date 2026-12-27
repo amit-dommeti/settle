@@ -9,6 +9,7 @@ import { soundNotes, triad } from "./chords.mjs";
 
 export function performanceControls(engine, getKey, notify) {
   const $ = (id) => document.getElementById(id);
+  const keyboardShortcuts = $("keyboard-shortcuts");
   const voices = new Voices(),
     held = new Map(),
     pads = [];
@@ -28,6 +29,7 @@ export function performanceControls(engine, getKey, notify) {
     const key = getKey();
     const labels = key && scaleLabels(key);
     const chordMode = chords && !guiding;
+    const shortcutsEnabled = keyboardShortcuts.checked;
     const pressed = [...held.values()];
     const shapes = key && chordMode ? pads.map((_, i) => triad(key, i)) : [];
     pads.forEach((pad, i) => {
@@ -41,8 +43,9 @@ export function performanceControls(engine, getKey, notify) {
       pad.querySelector("strong").textContent = name;
       pad.setAttribute(
         "aria-label",
-        "Play " + (shape?.name ?? name) + " (" + shortcuts[i] + ")",
+        "Play " + (shape?.name ?? name) + (shortcutsEnabled ? " (" + shortcuts[i] + ")" : ""),
       );
+      pad.querySelector("kbd").style.visibility = shortcutsEnabled ? "" : "hidden";
       pad.classList.toggle("active", guidedPad === i || !!active);
       pad.setAttribute("aria-disabled", String(!key));
     });
@@ -54,9 +57,11 @@ export function performanceControls(engine, getKey, notify) {
         : lastChord
           ? lastChord.name + "  ·  " + lastChord.tones.join(" + ")
           : chordMode
-            ? "Try A H F G  ·  " +
+            ? (shortcutsEnabled ? "Try A H F G  ·  " : "Try these chords  ·  ") +
               [0, 5, 3, 4].map((i) => shapes[i].symbol).join("   ")
-            : "Tap a pad or use A S D F G H J K on your keyboard.";
+            : shortcutsEnabled
+              ? "Tap a pad or use A S D F G H J K on your keyboard."
+              : "Tap a pad or focus it and press Enter or Space.";
     $("oct").textContent = "Oct " + (octave > 0 ? "+" : "") + octave;
     $("up").disabled = octave === 2;
     $("down").disabled = octave === -2;
@@ -158,6 +163,7 @@ export function performanceControls(engine, getKey, notify) {
   );
   window.addEventListener("keydown", (e) => {
     if (
+      !keyboardShortcuts.checked ||
       e.altKey ||
       e.metaKey ||
       e.ctrlKey ||
@@ -166,11 +172,20 @@ export function performanceControls(engine, getKey, notify) {
     )
       return;
     const i = shortcuts.indexOf(e.key.toUpperCase());
-    if (i >= 0) press(e.code, i);
+    if (i >= 0) press("k:" + e.code, i);
   });
   window.addEventListener("keyup", (e) => {
-    if (held.has(e.code)) end(e.code);
+    const id = "k:" + e.code;
+    if (held.has(id)) end(id);
   });
+  keyboardShortcuts.onchange = () => {
+    if (!keyboardShortcuts.checked) {
+      for (const id of held.keys()) {
+        if (id.startsWith("k:")) end(id);
+      }
+    }
+    draw();
+  };
   window.addEventListener("blur", silence);
   function route() {
     silence();

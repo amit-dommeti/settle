@@ -65,6 +65,8 @@ Choose **Demo** to start over on *Night Shift*.
 2. Hold **A** and choose **Mix to Paper Moon**. Listen for the sustained note. New notes pause during the overlap.
 3. Release **A**. Once the display says **D minor**, select **Pluck** and repeat the phrase. The same keys now play D, F, A and D.
 
+Turn off **Letter shortcuts** below the pads if you use those keys to navigate. You can still tap a pad, focus it and press **Enter** or **Space**, or play it from a MIDI controller.
+
 | During the mix | After three matching readings |
 | --- | --- |
 | [![Pads wait while both loops play](docs/images/transition.jpg)](docs/images/transition.jpg) | [![Paper Moon locked in D minor with a new set of pads](docs/images/paper-moon.jpg)](docs/images/paper-moon.jpg) |

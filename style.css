@@ -454,6 +454,18 @@ kbd {
 footer {
   font-size: 0.9rem;
 }
+.legend {
+  flex-wrap: wrap;
+}
+.keyboard-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.keyboard-toggle input {
+  accent-color: var(--orange);
+}
 #route {
   color: #e1dfe4;
 }
@@ -837,6 +849,7 @@ select {
 }
 .guided .tools,
 .guided #harmony,
+.guided .keyboard-toggle,
 #guidedNotes {
   display: none;
 }

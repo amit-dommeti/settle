@@ -8,9 +8,9 @@
       name="description"
       content="Play over a DJ set with eight adaptive pads. Detect a key from local audio and switch scales when the music settles."
     />
-    <link rel="stylesheet" href="./style.css?v=2" />
+    <link rel="stylesheet" href="./style.css?v=3" />
     <link rel="icon" href="./assets/mark.svg" />
-    <script type="module" src="./src/main.mjs?v=3"></script>
+    <script type="module" src="./src/main.mjs?v=4"></script>
   </head>
   <body>
     <main>
@@ -150,9 +150,11 @@
         </div>
         <div id="pads" class="pads"></div>
         <div class="row legend">
-          <span id="tip"
-            >Tap a pad or use A S D F G H J K on your keyboard.</span
-          ><span id="route">Built-in synth</span>
+          <span id="tip">Tap a pad or use A S D F G H J K on your keyboard.</span>
+          <label class="keyboard-toggle">
+            <input id="keyboard-shortcuts" type="checkbox" checked /> Letter shortcuts
+          </label>
+          <span id="route">Built-in synth</span>
         </div>
       </section>
       <footer>
@@ -187,6 +189,10 @@
           <kbd>D</kbd> <kbd>G</kbd> <kbd>K</kbd>. Hold a note and switch loops.
           Your note keeps its pitch. New notes wait for three matching readings,
           then the pads move to the new scale.
+        </p>
+        <p>
+          Turn off <strong>Letter shortcuts</strong> below the pads if you use
+          those letters to navigate. You can still tab to a pad and press Enter or Space.
         </p>
         <h4>Play chords with one finger</h4>
         <p>
